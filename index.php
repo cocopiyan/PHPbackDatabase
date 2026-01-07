@@ -1,0 +1,216 @@
+<?php
+// 1. 啟動 Session
+session_start();
+
+// 2. 資料庫連線設定 (依據你提供的資訊)
+$host = "localhost";
+$user = "root";
+$password = "";
+$dbname = "JapanGo";
+$port = 3307;
+
+$conn = mysqli_connect($host, $user, $password, $dbname, $port);
+
+if (!$conn) {
+    die("資料庫連線失敗：" . mysqli_connect_error());
+}
+mysqli_set_charset($conn, "utf8mb4");
+
+// 3. 查詢所有景點活動
+$sql = "SELECT * FROM events ORDER BY region";
+$result = mysqli_query($conn, $sql);
+$db_events = [];
+if ($result) {
+    while ($row = mysqli_fetch_assoc($result)) {
+        // 將資料轉為陣列供 JS 使用
+        $db_events[] = $row;
+    }
+}
+
+// 4. 判斷會員登入狀態
+$isLoggedIn = isset($_SESSION['user_id']);
+$userName = $isLoggedIn ? $_SESSION['real_name'] : '訪客';
+?>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>JapanGo｜日本旅遊全端互動平台</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="indexstyle.css">
+    <style>
+        #map { height: 400px; width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .modal { display: none; align-items: center; justify-content: center; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .user-profile { padding: 10px; background: #f9f9f9; border-radius: 8px; margin-bottom: 10px; }
+        .welcome-text { font-size: 12px; color: #666; }
+        .user-name { font-weight: bold; color: #333; font-size: 16px; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>JapanGo 日本旅遊互動平台</h1>
+    <p>旅遊路線 × 入境知識 × 日文學習 × 小遊戲</p>
+</header>
+
+<div class="admin-menu">
+    <div class="main-trigger" id="userTrigger">👤</div>
+    <div class="menu-items">
+        <div id="userInfoBox" class="user-profile" style="<?php echo $isLoggedIn ? 'display:block;' : 'display:none;'; ?>">
+            <span class="welcome-text">歡迎回來</span>
+            <div id="userNameDisplay" class="user-name"><?php echo htmlspecialchars($userName); ?></div>
+            <hr class="divider">
+        </div>
+
+        <button class="route-btn-new" id="mainRouteBtn" onclick="openRoutePlanner()">🧭 規劃路線</button>
+        <button class="history-btn-new" onclick="toggleHistoryList()">📜 我的歷史紀錄</button>
+        
+        <div id="historyContainer" class="history-dropdown-list" style="display:none;">
+            <p style="font-size: 12px; color: #999; text-align: center; padding: 10px;">尚無紀錄</p>
+        </div>
+
+        <button class="login-btn-new" id="adminLoginBtn" onclick="openLogin()">🔑 管理者登入</button>
+        
+        <?php if (!$isLoggedIn): ?>
+            <button class="login-btn-new" onclick="openMemberLogin()">👤 會員登入/註冊</button>
+        <?php else: ?>
+            <form action="logout.php" method="POST" style="margin:0;">
+                <button type="submit" class="logout-btn-new">🔒 登出系統</button>
+            </form>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div id="loginBox" class="login-box" style="display:none;">
+    <h3>管理者登入</h3>
+    <input id="adminUser" placeholder="帳號"><br>
+    <input id="adminPass" type="password" placeholder="密碼"><br><br>
+    <button onclick="login()">登入</button>
+    <button onclick="openLogin()" style="background:#ccc; margin-top:5px;">取消</button>
+</div>
+
+<nav class="navbar">
+    <ul>
+        <li onclick="location.href='index.php'">首頁</li>
+        <li onclick="location.href='customs.php'">入境注意</li>
+        <li onclick="location.href='internal.php'">國內注意</li>
+        <li onclick="location.href='Entryquiz.php'">入境 Q&A</li>
+        <li onclick="location.href='quiz.php'">國內 Q&A</li>
+        <li onclick="location.href='japanese.php'">日文學習</li>
+    </ul>
+</nav>
+
+<div class="container">
+    <section class="map-area">
+        <div class="section-title">日本旅遊地圖 (Google Maps 官方圖資)</div>
+        <div id="map"></div>
+    </section>
+</div>
+
+<section class="event-area">
+    <div class="section-title">推薦活動</div>
+    <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 搜尋活動或地點" oninput="renderEvents()">
+        <select id="regionFilter" onchange="renderEvents()">
+            <option value="全部">全部地區</option>
+            <option value="北海道">北海道</option>
+            <option value="本州">本州</option>
+            <option value="九州四國">九州・四國</option>
+        </select>
+    </div>
+
+    <h2 class="region-title">📍 北海道</h2>
+    <div class="event-list" id="hokkaido"></div>
+    <h2 class="region-title">📍 本州</h2>
+    <div class="event-list" id="honshu"></div>
+    <h2 class="region-title">📍 九州・四國</h2>
+    <div class="event-list" id="kyushu"></div>
+</section>
+
+<div id="sideRoutePanel" class="side-panel">
+    <div class="side-panel-header">
+        <h2>🧭 旅遊行程規劃</h2>
+        <span class="close-side-btn" onclick="closeRoutePlanner()">×</span>
+    </div>
+    <div class="side-panel-content">
+        <div class="route-section-first">
+            <label class="input-label">📍 第一步：設定起點</label>
+            <input type="text" id="startPointInput" placeholder="搜尋飯店或車站...">
+        </div>
+        <hr style="opacity: 0.3;">
+        <div class="route-section-second">
+            <label class="input-label">🚩 第二步：行程清單</label>
+            <div id="itineraryList" class="itinerary-list">
+                <p id="emptyHint" class="empty-text">點擊下方活動卡片加入景點...</p>
+            </div>
+        </div>
+        <div class="side-panel-footer">
+            <button class="footer-btn clear" onclick="clearItinerary()">清空</button>
+            <button class="footer-btn save" onclick="saveCustomerRecord()">儲存紀錄</button>
+            <button class="footer-btn save" onclick="exportItinerary()">匯出文檔</button>
+        </div>
+    </div>
+</div>
+
+<div id="memberLoginModal" class="modal" onclick="closeMemberLogin(event)">
+    <div class="modal-content auth-card">
+        <span class="close-btn" onclick="closeMemberLogin(event)">×</span>
+        <div id="loginSection">
+            <h2 class="auth-title">會員登入</h2>
+            <div class="input-group"><input id="memberUser" type="text" required><label>帳號</label></div>
+            <div class="input-group"><input id="memberPass" type="password" required><label>密碼</label></div>
+            <button class="auth-btn primary" onclick="memberLogin()">立即登入</button>
+            <p class="auth-footer">還沒有帳號？ <a href="javascript:void(0)" onclick="toggleAuth('reg')">立即註冊</a></p>
+        </div>
+        <div id="registerSection" style="display:none;">
+            <h2 class="auth-title">加入會員</h2>
+            <div class="input-group"><input id="regUser" type="text" required><label>帳號</label></div>
+            <div class="input-group"><input id="regRealName" type="text" required><label>姓名</label></div>
+            <div class="input-group"><input id="regPhone" type="tel" required><label>電話</label></div>
+            <div class="input-group"><input id="regEmail" type="email" required><label>Email</label></div>
+            <div class="input-group"><input id="regPass" type="password" required><label>密碼</label></div>
+            <div class="input-group"><input id="regPassConfirm" type="password" required><label>確認密碼</label></div>
+            <button class="auth-btn secondary" onclick="memberRegister()">完成註冊</button>
+            <p class="auth-footer">已有帳號？ <a href="javascript:void(0)" onclick="toggleAuth('login')">返回登入</a></p>
+        </div>
+    </div>
+</div>
+
+<div id="eventModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal(event)">×</span>
+        <img id="modalImg" style="width:100%; border-radius:10px; margin-bottom:15px;">
+        <h2 id="modalTitle"></h2>
+        <p id="modalLocation" style="font-weight:bold; color:#1e90ff;"></p>
+        <p id="modalDesc"></p>
+        <div id="modalRoute" style="background:#f0f0f0; padding:12px; border-radius:8px; font-size:14px;"></div>
+    </div>
+</div>
+
+<footer>© <?php echo date("Y"); ?> JapanGo｜PHP+MySQL 全端版</footer>
+
+<script>
+    // 將 PHP 陣列轉換為 JS 物件
+    window.dbEvents = <?php echo json_encode($db_events); ?>;
+    // 傳遞登入狀態給 JS 做邏輯判斷
+    window.isLoggedIn = <?php echo $isLoggedIn ? 'true' : 'false'; ?>;
+</script>
+
+<script src="indexjs.js"></script>
+
+
+<script>
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Re-using existing library."):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+    key: "AIzaSyAlfgWwpnHQVHsUmktq5s511cDVHvZcz10",
+    v: "weekly"
+  });
+
+  window.addEventListener('load', () => {
+      if (typeof initMap === 'function') {
+          initMap();
+      }
+  });
+</script>
+</body>
+</html>

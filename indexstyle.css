@@ -1,0 +1,856 @@
+/* ================== 全域設定 ================== */
+:root {
+  --primary-blue: #1e90ff;
+  --dark-blue: #1565c0;
+  --bg-color: #f5f7fa;
+  --shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", "微軟正黑體", sans-serif;
+}
+
+body {
+  background: #f5f7fa;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* ================== Header ================== */
+header {
+  background: linear-gradient(120deg, #1e90ff, #4facfe);
+  color: white;
+  text-align: center;
+  padding: 30px 20px;
+}
+
+header h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+header p {
+  font-size: 16px;
+  opacity: 0.9;
+}
+/* ================== 管理者按鈕 =================*/
+.login-btn {
+  position: fixed;
+  top: 15px;
+  right: 20px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 2px solid white;
+  background: rgba(255, 255, 255, 0.1); /* 半透明白 */
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.login-btn:hover {
+  background: white;
+  color: #1976d2; /* 深藍色文字 */
+  border-color: #1976d2;
+}
+
+.login-box {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+
+/* ================== Navbar ================== */
+.navbar {
+  background: white;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  position: sticky; /* 讓導覽列捲動時固定在頂部 */
+  top: 0; z-index: 1000;
+}
+
+.navbar ul {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+}
+
+.navbar li {
+  padding: 15px 30px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.navbar li:hover {
+  background: #1e90ff;
+  color: white;
+}
+
+/* 會員登出按鈕樣式 */
+.member-logout-btn {
+  position: fixed;
+  top: 15px;
+  right: 140px; /* 避開管理者登入按鈕的位置，以免重疊 */
+  padding: 8px 16px;
+  background: #ff4d4f; /* 醒目的紅色 */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 1001; /* 確保在最上層 */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  transition: 0.3s;
+}
+
+.member-logout-btn:hover {
+  background: #d9363e;
+  transform: scale(1.05);
+}
+
+/* 確保在手機版時不會擠在一起 */
+@media (max-width: 600px) {
+  .member-logout-btn {
+    top: 70px; /* 手機版往下移一點，避開標題 */
+    right: 20px;
+  }
+}
+
+/* ================== 主容器 ================== */
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.section-title {
+  font-size: 22px;
+  margin-bottom: 15px;
+  border-left: 5px solid #1e90ff;
+  padding-left: 10px;
+}
+
+/* ================== 地圖 ================== */
+.map-area {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* ================== 活動區 ================== */
+.event-area {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.region-title {
+  font-size: 20px;
+  margin: 25px 0 10px;
+  color: #1e90ff;
+}
+
+/* ================== 活動卡片 ================== */
+
+.event-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+  gap: 20px;
+}
+
+.event-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+}
+
+.event-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 25px rgba(33,150,243,0.35);
+}
+
+.event-img {
+  height: 160px;
+  background-size: cover;
+  background-position: center;
+}
+
+.event-info {
+  padding: 15px;
+}
+
+.event-info h3 {
+  margin: 0;
+  color: #1565c0;
+  font-size: 18px;
+}
+
+.event-info .location {
+  font-size: 14px;
+  color: #555;
+  margin: 5px 0;
+}
+
+.event-info .desc {
+  font-size: 14px;
+  color: #333;
+}
+
+.event-card::after {
+  content: "點擊查看詳情";
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  background: rgba(21,101,192,0.85);
+  color: white;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.event-card:hover::after {
+  opacity: 1;
+}
+/* ================== 搜尋 ================== */
+.filter-bar {
+  display: flex;
+  gap: 15px;
+  margin: 20px 0 30px;
+}
+
+.filter-bar input,
+.filter-bar select {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+}
+
+.filter-bar input {
+  flex: 1;
+}
+
+.filter-bar select {
+  background: #1976d2;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* ================== Footer ================== */
+footer {
+  background: #333;
+  color: white;
+  text-align: center;
+  padding: 15px;
+  margin-top: 40px;
+  font-size: 14px;
+}
+
+/* ================== RWD ================== */
+@media (max-width: 768px) {
+  header h1 {
+    font-size: 24px;
+  }
+
+  .navbar li {
+    padding: 12px 15px;
+  }
+}
+
+/* ===== Modal 背景 ===== */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Modal 內容 ===== */
+.modal-content {
+  background: white; width: 92%; max-width: 550px;
+  border-radius: 20px; padding: 25px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  animation: zoomIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-content img{
+  width:100%;
+  border-radius:8px;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(.85); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+
+.modal-content img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.modal-content h2 {
+  margin: 5px 0;
+  color: #1976d2;
+}
+
+.modal-content p {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+/* 關閉按鈕 */
+.close-btn {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  font-size: 24px;
+  cursor: pointer;
+  color: #555;
+}
+.close-btn:hover { 
+  color: #000; 
+}
+
+.close-btn{
+  position:absolute;
+  right:15px;
+  top:10px;
+  font-size:24px;
+  cursor:pointer;
+}
+
+.route-panel{
+  width: 260px; background: white; padding: 20px;
+  border-radius: 15px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  margin-bottom: 10px; border: 1px solid #eee;
+}
+
+
+.close-btn {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* --- 登入按鈕與登入框樣式 --- */
+.login-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  padding: 10px 20px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 1000;
+}
+.login-btn:hover { background: #1565c0; }
+
+.login-box {
+  position: fixed;          /* 改成固定位置，方便置中 */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* 完全置中 */
+  width: 300px;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  border-radius: 10px;
+  display: none;            /* 預設隱藏 */
+  z-index: 1000;
+}
+.login-box input {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.login-box button:hover {
+   background: #1565c0; 
+}
+
+/* 彈窗核心樣式優化 */
+.auth-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 350px;
+  width: 90%;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  text-align: center;
+  max-height: 85vh; /* 限制最高為螢幕高度的 85% */
+  overflow-y: auto; /* 內容過長時顯示捲軸 */
+}
+
+/* 隱藏捲軸但保留功能 (選用) */
+.auth-card::-webkit-scrollbar {
+  width: 5px;
+}
+.auth-card::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
+}
+
+.auth-title {
+  color: #1976d2;
+  margin-bottom: 30px;
+  font-size: 24px;
+}
+
+/* 動態輸入框設計 */
+.input-group {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px 0;
+  font-size: 16px;
+  border: none;
+  border-bottom: 2px solid #ddd;
+  outline: none;
+  background: transparent;
+  transition: 0.3s;
+}
+
+.input-group label {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  color: #999;
+  pointer-events: none;
+  transition: 0.3s;
+}
+
+/* 輸入框聚焦效果 */
+.input-group input:focus ~ label,
+.input-group input:valid ~ label {
+  top: -15px;
+  font-size: 12px;
+  color: #1976d2;
+}
+
+.input-group input:focus {
+  border-bottom: 2px solid #1976d2;
+}
+
+/* 按鈕美化 */
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 10px;
+}
+
+.auth-btn.primary { background: #1976d2; color: white; }
+.auth-btn.secondary { background: #4caf50; color: white; }
+.auth-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+.auth-footer {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #666;
+}
+
+.auth-footer a {
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.route-panel h3 {
+  margin-top: 0;
+  color: #1565c0;
+}
+
+.route-panel button {
+  background: #1976d2;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.route-panel button:hover {
+  background: #0d47a1;
+}
+
+#routeCount {
+  display: block;
+  margin-top: 8px;
+  color: #333;
+}
+
+.route-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 100px;
+  padding: 12px 20px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 1000;
+}
+
+.route-btn:hover {
+  background: #1565c0;
+}
+
+/* 右側整個路線操作區 */
+.route-ui {
+  position: fixed; bottom: 30px; right: 20px;
+  z-index: 1500; display: flex; flex-direction: column; align-items: flex-end;
+}
+
+/* 規劃路線按鈕 */
+.route-btn {
+  padding: 12px 24px; background: var(--dark-blue); color: white;
+  border: none; border-radius: 50px; /* 膠囊形狀更顯眼 */
+  cursor: pointer; font-weight: bold; box-shadow: 0 4px 12px rgba(21,101,192,0.4);
+}
+.route-btn:hover {
+  background: #1565c0;
+}
+
+/* 路線面板 */
+.route-panel {
+  width: 240px;
+  background: #ffffff;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  display: none;   /* 預設隱藏 */
+}
+
+
+/* 整個懸浮選單容器 */
+.admin-menu {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end; /* 讓選單對齊圓圈按鈕的右側 */
+}
+
+/* 主按鈕（觸發點 👤） */
+.main-trigger {
+  width: 50px;
+  height: 50px;
+  background: #1e90ff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 2001; /* 確保在最上面 */
+}
+
+/* 懸浮選單主體 */
+.menu-items {
+  position: absolute; /* 關鍵：讓它懸浮不影響排版 */
+  top: 50px;          /* 在圓圈按鈕下方 */
+  right: 0;
+  width: 200px;       /* 稍微寬一點更美觀 */
+  padding: 15px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  padding-top: 15px;
+  margin-top: 0;
+  
+  /* 初始狀態：隱藏且稍微往上縮 */
+  opacity: 0;
+  transform: translateY(-20px);
+  pointer-events: none;
+  transition: 0.6s ease-out 0.1s, transform 0.6s cubic-bezier(0.4,0,0.2,1)0.1s;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 當滑鼠移入容器時展開 */
+.admin-menu:hover .menu-items {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.admin-menu:hover .main-trigger {
+  transform: rotate(360deg) scale(1.1); /* 修正：px 改為 deg */
+  background: #1565c0;
+}
+
+/* 歷史紀錄按鈕樣式 */
+.history-btn-new {
+    width: 100% !important;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.2s;
+    background: #f3e5f5; /* 淺紫色背景 */
+    color: #7b1fa2;      /* 深紫色文字 */
+    border: 1px solid #e1bee7;
+}
+
+.history-btn-new:hover {
+    background: #e1bee7;
+}
+
+/* 歷史紀錄展開的小盒子 */
+.history-dropdown-list {
+    max-height: 200px;
+    overflow-y: auto;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    margin-bottom: 10px;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 使用者資訊區塊 */
+.user-info-box {
+  text-align: center;
+  padding-bottom: 5px;
+}
+
+.user-label {
+  font-size: 11px;
+  color: #888;
+  display: block;
+}
+
+.user-name-text {
+  font-size: 16px;
+  font-weight: bold;
+  color: #1976d2;
+  margin: 5px 0;
+  word-wrap: break-word;
+}
+
+.menu-divider {
+  border: 0;
+  border-top: 1px solid #eee;
+  margin: 10px 0;
+}
+
+/* 按鈕樣式統一化 */
+.login-btn-new, .logout-btn-new, .route-btn-new {
+  width: 100% !important; /* 讓按鈕填滿 200px 的寬度 */
+  padding: 12px 15px;
+  margin-bottom: 8px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s;
+  box-sizing: border-box;
+}
+
+/* 使用者資訊區塊 */
+.user-profile {
+  text-align: center;
+  padding: 5px 0 10px 0;
+}
+
+.welcome-text {
+  font-size: 11px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.user-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e90ff;
+  margin-top: 2px;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid #f0f0f0;
+  margin: 12px 0;
+}
+
+/* 確保按鈕寬度一致且填滿選單 */
+.login-btn-new, .logout-btn-new, .route-btn-new {
+  width: 100% !important;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  text-align: center; /* 名字置中，按鈕也置中會比較協調 */
+}
+
+/*================== 僅修改左側面板內部排版 ================== */
+
+/* 側邊面板主容器 */
+.side-panel {
+    position: fixed;
+    top: 0;
+    left: -400px; /* 初始隱藏 */
+    width: 380px;
+    height: 100vh;
+    background: white;
+    z-index: 4000;
+    box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column; /* 讓 Header, Content, Footer 垂直排列 */
+    /* 加入這行確保隱藏時不吃點擊事件 */
+    pointer-events: none;
+}
+
+/* 內容區塊佈局控制 - 這裡是解決占比太大的關鍵 */
+.side-panel-content {
+    flex: 1;                /* 讓這整區填滿中間空間 */
+    display: flex;
+    flex-direction: column; /* 讓第一步和第二步垂直排 */
+    padding: 20px;
+    overflow: hidden;       /* 確保這層不出現捲軸 */
+}
+
+.side-panel.active {
+    left: 0;
+    /* 展開時恢復點擊功能 */
+    pointer-events: auto; 
+}
+
+/* 第一步：設定起點 (固定高度，不佔空間) */
+.route-section-first {
+    flex-shrink: 0;         /* 禁止它長大或被擠壓 */
+    margin-bottom: 15px;
+}
+
+/* 第二步：行程清單 (自動填滿剩下所有空間) */
+.route-section-second {
+    flex: 1;                /* 自動延伸 */
+    display: flex;
+    flex-direction: column;
+    min-height: 0;          /* 解決 Flexbox 內部捲軸失效的關鍵 */
+}
+
+/* 行程清單滾動區域 */
+.itinerary-list {
+    flex: 1;                /* 讓清單填滿第二步 */
+    overflow-y: auto;       /* 當景點變多時，只有這裡會出現捲軸 */
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px dashed #ddd;
+    margin-top: 10px;
+}
+
+/* 讓搜尋組件高度不要過大 */
+gmpx-place-autocomplete {
+    display: block;
+    width: 100%;
+}
+
+/* 面板底部按鈕 */
+.side-panel-footer {
+    flex-shrink: 0;         /* 固定在最下方，不被擠壓 */
+    padding: 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 10px;
+}
+
+.pac-container {
+    z-index: 10000 !important;
+}
+
+/* 面板內部的細節樣式 */
+.side-panel-header { padding: 20px; background: #1e90ff; color: white; display: flex; justify-content: space-between; align-items: center; }
+.close-side-btn { font-size: 30px; cursor: pointer; }
+.side-panel-content { flex: 1; padding: 20px; overflow-y: auto; }
+.side-panel-footer { padding: 20px; border-top: 1px solid #eee; display: flex; gap: 10px; }
+
+.input-label { font-weight: bold; display: block; margin-bottom: 8px; color: #333; }
+.itinerary-list { margin-top: 15px; }
+.route-item { 
+    background: #f8f9fa; border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-left: 5px solid #1e90ff;
+}
+.footer-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+.footer-btn.save { background: #1e90ff; color: white; }
+.footer-btn.clear { background: #f1f1f1; color: #666; }
+
+/* 響應式：手機版變成滿版 */
+@media (max-width: 480px) {
+    .side-panel { width: 100%; left: -100%; }
+}
+
+/* 各按鈕顏色細節 */
+.login-btn-new { background: #f0f7ff; color: #1e90ff; border: 1px solid #d0e8ff; }
+.login-btn-new:hover { background: #e0f0ff; }
+
+.logout-btn-new { background: #fff1f0; color: #ff4d4f; border: 1px solid #ffa39e; }
+.logout-btn-new:hover { background: #ffccc7; }
+
+.route-btn-new { background: #f6ffed; color: #4caf50; border: 1px solid #b7eb8f; }
+.route-btn-new:hover { background: #d9f7be; }
